@@ -774,17 +774,30 @@ class SurveyInspector:
             ws_stand = wb['임분현황조사표']
             h_stand = get_sheet_header_map(ws_stand)
 
-            # [규칙 2-1] 도로거리 정수 검증
+            # [규칙 2-1] 도로거리 검증
+            # - 표본점유형이 '5'인 경우: 반드시 '0' 값이 입력되어야 정상 (빈 공간 및 0 이외의 값 모두 오류)
+            # - 그 외 유형: 정수 필수 (빈 공간, 실수, 문자 불가)
             rd_c = h_stand.get('도로거리')
             rd_raw = ws_stand.cell(2, rd_c).value if rd_c else None
-            if not is_valid_integer(rd_raw):
-                self.add_error(
-                    sample_no=sample_no, fname=fname, sheet="임분현황조사표", row_no=2,
-                    rule_name="[임분현황 1] 도로거리 정수 오류",
-                    error_field="도로거리",
-                    message="도로거리는 반드시 정수로 입력되어야 합니다. (빈 공간, 실수, 문자 불가)",
-                    detail_val=rd_raw
-                )
+            if sample_type_val == "5":
+                rd_is_zero = is_valid_integer(rd_raw) and int(to_float(rd_raw)) == 0
+                if not rd_is_zero:
+                    self.add_error(
+                        sample_no=sample_no, fname=fname, sheet="임분현황조사표", row_no=2,
+                        rule_name="[임분현황 1] 표본점유형 5 도로거리 오류",
+                        error_field="도로거리",
+                        message="표본점유형이 '5'인 경우 도로거리 값은 반드시 '0'으로 입력되어야 합니다. (빈 공간 및 0 외의 값 불가)",
+                        detail_val=rd_raw
+                    )
+            else:
+                if not is_valid_integer(rd_raw):
+                    self.add_error(
+                        sample_no=sample_no, fname=fname, sheet="임분현황조사표", row_no=2,
+                        rule_name="[임분현황 1] 도로거리 정수 오류",
+                        error_field="도로거리",
+                        message="도로거리는 반드시 정수로 입력되어야 합니다. (빈 공간, 실수, 문자 불가)",
+                        detail_val=rd_raw
+                    )
 
             # [규칙 2-2] 표고 정수 및 기준 엑셀 표고와 10 이상 차이 검증
             elev_c = h_stand.get('표고')
