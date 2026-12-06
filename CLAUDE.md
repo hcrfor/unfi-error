@@ -22,6 +22,7 @@ python excel_inspector.py excel_1-4   # 엔진 단독 CLI 실행, 결과는 ~/Do
 | `web_app.py` | Flask 서버와 REST API. `IS_VERCEL` 값으로 로컬/클라우드 동작을 나눔 |
 | `api/index.py`, `vercel.json` | Vercel 서버리스 진입점 (`web_app.app`을 import 함) |
 | `templates/index.html`, `static/js/app.js`, `static/css/style.css` | 대시보드 UI (바닐라 JS, 빌드 과정 없음) |
+| `static/manifest.webmanifest`, `static/js/sw.js`, `static/icons/` | 데스크탑 설치 앱(PWA) 구성 파일 (아래 'PWA' 절 참고) |
 | `analyze_errors.py` | 예전 단독 CLI 스크립트(`excel_1-4` → `오류_분석_결과.xlsx`). 헬퍼를 중복해서 갖고 있고 기준 파일은 쓰지 않음. **최신 규칙과 완전히 맞춰져 있지 않음** |
 | `2026 도시 조사결과표 통합_최종.xlsx` | 기준 마스터 파일. `표본점목록` 시트(좌표 POINT_X/Y, 표고)와 `조사결과표` 시트(팀장/팀원)를 씀. 경로는 `web_app.py`의 `REF_EXCEL_FILE`과 `excel_inspector.py`의 기본 인자에 하드코딩되어 있음 |
 | `2026 도시 조사결과표(한성안).xlsx` | 예전 기준 파일(현재 쓰지 않음) |
@@ -68,6 +69,16 @@ python excel_inspector.py excel_1-4   # 엔진 단독 CLI 실행, 결과는 ~/Do
 Vercel 제약(요청 4.5MB, 실행 시간 제한, `/tmp`만 쓰기 가능)이 설계에 영향을 줬습니다. 서버에 상태를 남기지 말고,
 기준 파일은 `get_cached_ref_loader()`로 프로세스 안에 캐시합니다. 프론트엔드는 비-JSON 응답(413/504)을
 `parseJsonResponseSafely()`로 처리하고, 큰 테이블은 `DocumentFragment`로 한 번에 그립니다.
+
+## 데스크탑 설치 앱 (PWA)
+
+배포 주소(https://unfi-error.vercel.app)를 Edge/Chrome에서 '앱 설치'하면 별도 창 앱으로 쓸 수 있습니다.
+
+- `static/manifest.webmanifest`: 앱 이름·아이콘·`display: standalone`. `templates/index.html`의 `<head>`에서 연결합니다.
+- `static/js/sw.js`: 서비스 워커. **`/api/` 요청은 절대 캐시하지 않고**, 화면 파일만 네트워크를 먼저 시도한 뒤 실패하면 캐시를 씁니다. 사이트 전체(`/`)를 담당해야 해서 `web_app.py`의 `/sw.js` 경로로 제공합니다.
+- 화면 파일(HTML/CSS/JS)의 목록이나 캐시 방식을 바꾸면 `sw.js`의 `CACHE_VERSION`을 올립니다.
+- `static/js/app.js`의 `initPwaInstall()`: 서비스 워커를 등록하고, 브라우저가 설치 가능하다고 알려줄 때(`beforeinstallprompt`) 헤더의 설치 버튼을 보여줍니다.
+- `static/icons/`: 아이콘 PNG(일반 192/512, maskable 192/512, apple-touch, favicon).
 
 ## 생성 파일
 `오류_검수_결과*.xlsx`, `오류_분석_결과.xlsx`는 출력물이므로 `.gitignore` 대상입니다(루트에 남아 있는 파일도 커밋하지 않습니다).

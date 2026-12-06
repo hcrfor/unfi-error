@@ -112,6 +112,40 @@ body {
   color: var(--text-muted);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* PWA 데스크탑 앱 설치 버튼 (브라우저가 설치 가능하다고 알려줄 때만 표시) */
+.install-app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 30px;
+  background: var(--primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--primary-glow);
+  transition: background 0.2s ease;
+}
+
+.install-app-btn:hover {
+  background: var(--primary-hover);
+}
+
+.install-app-btn[hidden] {
+  display: none;
+}
+
 .system-status-pill {
   display: flex;
   align-items: center;

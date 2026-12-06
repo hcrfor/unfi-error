@@ -14,6 +14,7 @@ import os
 import sys
 import uuid
 import gzip
+import mimetypes
 import json
 import shutil
 import tempfile
@@ -32,6 +33,9 @@ if sys.platform == 'win32':
 
 from flask import Flask, render_template, request, jsonify, send_file
 import excel_inspector
+
+# PWA 매니페스트 MIME 타입 등록 (Windows 레지스트리에 없는 경우 대비)
+mimetypes.add_type('application/manifest+json', '.webmanifest')
 
 # 기본 작업 디렉터리 설정 (프로젝트 루트)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +69,21 @@ def get_default_output_dir():
 def index():
     """메인 대시보드 페이지 렌더링"""
     return render_template('index.html', is_vercel=IS_VERCEL)
+
+
+@app.route('/sw.js')
+def service_worker():
+    """
+    [PWA 설치 앱] 서비스 워커를 사이트 루트(/) 경로에서 제공합니다.
+    (/static/ 아래에 두면 화면 전체(/)를 담당할 수 없으므로 루트 경로로 노출)
+    """
+    resp = send_file(
+        os.path.join(BASE_DIR, 'static', 'js', 'sw.js'),
+        mimetype='application/javascript',
+        max_age=0
+    )
+    resp.headers['Cache-Control'] = 'no-cache'
+    return resp
 
 
 @app.route('/api/upload-and-inspect', methods=['POST'])

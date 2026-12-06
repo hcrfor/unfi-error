@@ -12,7 +12,48 @@ let selectedFiles = [];     // 사용자가 선택한 File 객체 배열
 document.addEventListener('DOMContentLoaded', () => {
   initEventListeners();
   initDropzone();
+  initPwaInstall();
 });
+
+/**
+ * PWA(데스크탑 설치 앱) 초기화
+ * - 서비스 워커를 등록해 Edge/Chrome 이 '앱 설치'를 제공하도록 합니다.
+ * - 브라우저가 설치 가능하다고 알려주면(beforeinstallprompt) 헤더의 설치 버튼을 보여줍니다.
+ * - 이미 설치된 앱 창에서 실행 중이면 버튼을 숨깁니다.
+ */
+let deferredInstallPrompt = null;
+
+function initPwaInstall() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.warn('서비스 워커 등록 실패:', err);
+    });
+  }
+
+  const installBtn = document.getElementById('installAppBtn');
+  if (!installBtn) return;
+
+  if (window.matchMedia('(display-mode: standalone)').matches) return;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.hidden = false;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+}
 
 function initEventListeners() {
   const btnBrowse = document.getElementById('btnBrowseFolder');

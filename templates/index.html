@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>도시 산림자원조사 검수 시스템</title>
+  <!-- PWA(데스크탑 설치 앱) 설정 -->
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <!-- Google Fonts (Outfit & Noto Sans KR) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +25,9 @@
         <p class="header-desc">도시 조사결과표 기준 데이터 대조 및 5개 시트 18대 정밀 검증 규칙 자동 분석 (웹 클라우드 지원)</p>
       </div>
       <div class="header-right">
+        <button type="button" id="installAppBtn" class="install-app-btn" hidden title="이 검수 시스템을 PC에 앱으로 설치합니다">
+          ⬇ 데스크탑 앱으로 설치
+        </button>
         <div class="system-status-pill">
           <span class="status-indicator"></span>
           <span id="systemStatusText">시스템 준비 완료</span>
